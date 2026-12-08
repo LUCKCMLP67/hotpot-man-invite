@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ไปกิน Hotpot Man มั้ย? 🍲🔥</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Kanit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- html2canvas for saving ticket image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        display: ['Kanit', 'sans-serif'],
+                    },
+                    colors: {
+                        hotpot: {
+                            red: '#D9232E',
+                            darkRed: '#9E141D',
+                            orange: '#F26419',
+                            cream: '#FFF8F0',
+                            gold: '#F6AE2D',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'steam': 'steam 2.5s ease-out infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                        'wiggle': 'wiggle 0.4s ease-in-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        steam: {
+                            '0%': { transform: 'translateY(0) scale(1)', opacity: '0.8' },
+                            '100%': { transform: 'translateY(-25px) scale(1.3)', opacity: '0' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFF8F0;
+            background-image: radial-gradient(#F2641922 1.5px, transparent 1.5px), radial-gradient(#D9232E15 1.5px, #FFF8F0 1.5px);
+            background-size: 36px 36px;
+            background-position: 0 0, 18px 18px;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(242, 100, 25, 0.2);
+            box-shadow: 0 20px 40px -15px rgba(217, 35, 46, 0.18);
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #D9232E 0%, #F26419 100%);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 20px -4px rgba(217, 35, 46, 0.45);
+        }
+
+        .btn-yes:hover {
+            box-shadow: 0 12px 25px -4px rgba(217, 35, 46, 0.6);
+            filter: brightness(1.06);
+        }
+
+        .btn-no {
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Custom ticket notch styling */
+        .ticket-divider {
+            position: relative;
+            border-top: 2px dashed #F2641944;
+        }
+        .ticket-divider::before,
+        .ticket-divider::after {
+            content: '';
+            position: absolute;
+            top: -12px;
+            width: 22px;
+            height: 22px;
+            background-color: #FFF8F0;
+            border-radius: 9999px;
+        }
+        .ticket-divider::before {
+            left: -28px;
+            border-right: 2px solid rgba(242, 100, 25, 0.2);
+        }
+        .ticket-divider::after {
+            right: -28px;
+            border-left: 2px solid rgba(242, 100, 25, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 text-gray-800 select-none">
+
+    <!-- Decorative Floating Chili & Ingredients Background -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-25">
+        <div class="absolute top-8 left-6 text-4xl animate-float" style="animation-delay: 0s;">🌶️</div>
+        <div class="absolute top-20 right-10 text-5xl animate-float" style="animation-delay: 1s;">🥩</div>
+        <div class="absolute bottom-16 left-10 text-5xl animate-float" style="animation-delay: 0.5s;">🍲</div>
+        <div class="absolute bottom-24 right-8 text-4xl animate-float" style="animation-delay: 1.5s;">🥢</div>
+        <div class="absolute top-1/2 left-4 text-3xl animate-float" style="animation-delay: 2s;">🍄</div>
+        <div class="absolute top-1/3 right-6 text-3xl animate-float" style="animation-delay: 1.2s;">🦐</div>
+    </div>
+
+    <!-- Custom Toast Notification (Replaces alert) -->
+    <div id="toast" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 opacity-0 -translate-y-10 pointer-events-none">
+        <div id="toast-content" class="bg-gray-900 text-white px-5 py-3 rounded-full shadow-xl text-sm font-medium flex items-center gap-2 border border-orange-500/30">
+            <span id="toast-icon">🔥</span>
+            <span id="toast-message">ข้อความแจ้งเตือน</span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="relative z-10 w-full max-w-md mx-auto">
+
+        <!-- ==================== STEP 1: NAME INPUT ==================== -->
+        <section id="step-name" class="glass-card rounded-3xl p-6 sm:p-8 text-center transition-all duration-500">
+            <!-- Cute Hotpot SVG Illustration -->
+            <div class="relative w-28 h-28 mx-auto mb-4 flex items-center justify-center">
+                <!-- Steam lines -->
+                <div class="absolute -top-2 flex gap-2 text-orange-400/80">
+                    <span class="text-xl animate-steam" style="animation-delay: 0s;">♨️</span>
+                    <span class="text-2xl animate-steam" style="animation-delay: 0.8s;">♨️</span>
+                </div>
+                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-red-100 to-orange-100 flex items-center justify-center shadow-inner border-2 border-orange-200 animate-float">
+                    <!-- Custom Hotpot SVG -->
+                    <svg class="w-16 h-16" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Pot handles -->
+                        <rect x="8" y="45" width="14" height="8" rx="4" fill="#9E141D"/>
+                        <rect x="78" y="45" width="14" height="8" rx="4" fill="#9E141D"/>
+                        <!-- Soup Base (Mala & Broth) -->
+                        <ellipse cx="50" cy="45" rx="34" ry="12" fill="#D9232E"/>
+                        <path d="M50 33C68.7777 33 84 38.3726 84 45C84 51.6274 68.7777 57 50 57V33Z" fill="#F6AE2D"/>
+                        <!-- Ingredients -->
+                        <circle cx="36" cy="44" r="5" fill="#FF8A80"/>
+                        <circle cx="62" cy="43" r="5" fill="#FFF8F0"/>
+                        <circle cx="43" cy="49" r="4" fill="#4CAF50"/>
+                        <circle cx="57" cy="49" r="4.5" fill="#FF7043"/>
+                        <!-- Pot Body -->
+                        <path d="M16 45C16 68 28 82 50 82C72 82 84 68 84 45C84 51.6274 68.7777 57 50 57C31.2223 57 16 51.6274 16 45Z" fill="#2B2D42"/>
+                        <!-- Pot Rim -->
+                        <ellipse cx="50" cy="45" rx="34" ry="12" stroke="#F26419" stroke-width="3"/>
+                        <!-- Pot Stand/Fire -->
+                        <path d="M34 82L30 90H70L66 82H34Z" fill="#1A1B26"/>
+                        <path d="M46 86C46 86 48 81 50 81C52 81 54 86 54 86C54 88.5 52.2 90 50 90C47.8 90 46 88.5 46 86Z" fill="#F26419"/>
+                    </svg>
+                </div>
+            </div>
+
+            <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-hotpot-red text-xs font-semibold tracking-wide mb-2">
+                🌶️ คำถามสำคัญระดับชาติ 🌶️
+            </span>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+                มีคำถามอยากจะถาม...
+            </h1>
+            <p class="text-gray-500 text-sm sm:text-base mb-6">
+                ก่อนอื่น ขอรบกวนกรอกชื่อของคุณหน่อยนะ 👇
+            </p>
+
+            <form id="name-form" class="space-y-4">
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        id="user-name-input" 
+                        placeholder="กรอกชื่อเล่นของคุณที่นี่..." 
+                        maxlength="25"
+                        autocomplete="off"
+                        class="w-full px-5 py-4 rounded-2xl bg-orange-50/70 border-2 border-orange-200 focus:border-hotpot-red focus:bg-white focus:outline-none text-center text-lg font-medium text-gray-800 placeholder-gray-400 transition-all"
+                    >
+                </div>
+
+                <button 
+                    type="submit" 
+                    class="w-full py-4 px-6 rounded-2xl btn-yes text-white font-display font-bold text-lg tracking-wide flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                >
+                    <span>ไปดูคำถามกันเลย!</span>
+                    <span class="text-xl">🔥</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- ==================== STEP 2: THE MAIN QUESTION ==================== -->
+        <section id="step-question" class="hidden glass-card rounded-3xl p-6 sm:p-8 text-center transition-all duration-500 relative">
+            <!-- Back / Edit Name button -->
+            <button 
+                id="btn-edit-name" 
+                class="absolute top-4 left-4 text-xs text-gray-400 hover:text-hotpot-red flex items-center gap-1 bg-orange-50 px-3 py-1.5 rounded-full transition-colors cursor-pointer"
+                title="แก้ไขชื่อ"
+            >
+                <span>✏️ เปลี่ยนชื่อ</span>
+            </button>
+
+            <!-- Cute Animated Mascot / Bowl -->
+            <div class="mt-4 mb-4">
+                <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-b from-orange-100 to-red-100 border-2 border-orange-200 shadow-md animate-bounce-slow">
+                    <span class="text-5xl">🍲</span>
+                </div>
+            </div>
+
+            <!-- Personalized Question -->
+            <div class="space-y-2 mb-8">
+                <p class="text-hotpot-orange font-semibold text-base sm:text-lg">
+                    สวัสดี <span id="display-name-greeting" class="underline decoration-wavy decoration-hotpot-red font-bold">คุณ</span> 👋
+                </p>
+                <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight">
+                    คุณ <span id="display-name-main" class="text-hotpot-red">...</span><br>
+                    ไปกิน <span class="bg-gradient-to-r from-hotpot-red to-hotpot-orange bg-clip-text text-transparent">Hotpot Man</span> มั้ย?
+                </h2>
+                <p id="sub-plea-text" class="text-gray-500 text-sm pt-1">
+                    หม่าล่าเผ็ดชา น้ำซุปกระดูกหมูเข้มข้น ไส้เป็ดกรอบๆ รออยู่นะ! 🤤
+                </p>
+            </div>
+
+            <!-- Interactive Buttons Area -->
+            <div id="buttons-container" class="flex flex-col sm:flex-row items-center justify-center gap-4 min-h-[130px] relative">
+                <!-- YES BUTTON -->
+                <button 
+                    id="btn-yes" 
+                    class="btn-yes text-white font-display font-bold text-xl px-8 py-4 rounded-2xl flex items-center justify-center gap-2 z-20 cursor-pointer active:scale-95"
+                >
+                    <span>ไปแน่นอน!</span>
+                    <span>🍲🔥</span>
+                </button>
+
+                <!-- NO BUTTON (Runaway & Playful) -->
+                <button 
+                    id="btn-no" 
+                    class="btn-no bg-gray-100 hover:bg-gray-200 text-gray-600 font-medium text-base px-6 py-3.5 rounded-2xl border border-gray-300 z-10 cursor-pointer"
+                >
+                    ไม่ไป 😢
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== STEP 3: CELEBRATION & TICKET ==================== -->
+        <section id="step-celebrate" class="hidden transition-all duration-500">
+            <!-- Captureable Ticket Card -->
+            <div id="ticket-card" class="glass-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+                <!-- Top Decorative Banner -->
+                <div class="absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-hotpot-red via-hotpot-orange to-hotpot-gold"></div>
+
+                <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-red-100 flex items-center justify-center text-4xl shadow-inner animate-bounce">
+                    🥳
+                </div>
+
+                <span class="inline-block px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold tracking-wide mb-2">
+                    ✅ ดีลสำเร็จ! นัดหมายได้รับการยืนยันแล้ว
+                </span>
+
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-gray-900 leading-snug mb-2">
+                    เย้! เตรียมท้องไว้เลย<br>
+                    คุณ <span id="celebrate-name" class="text-hotpot-red">...</span><br>
+                    เจอกันที่ <span class="text-hotpot-orange">Hotpot Man!</span> 🍲🔥
+                </h2>
+
+                <p class="text-gray-500 text-sm mb-5">
+                    ห้ามเท ห้ามเบี้ยว เตรียมตัวอิ่มจุกๆ ไปด้วยกัน!
+                </p>
+
+                <!-- Ticket Details Box -->
+                <div class="bg-orange-50/90 rounded-2xl p-4 text-left border border-orange-200/80 space-y-2.5 mb-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-500">ผู้ร่วมตี้ชาบู:</span>
+                        <span id="ticket-guest" class="font-bold text-gray-900 text-base">คุณ ...</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-500">พิกัดความอร่อย:</span>
+                        <span class="font-bold text-hotpot-red">Hotpot Man ชาบูหม่าล่า 🌶️</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-500">เมนูแนะนำ:</span>
+                        <span class="font-medium text-gray-800">ซุปหม่าล่า + เนื้อวากิว + ไส้เป็ด</span>
+                    </div>
+                    <div class="ticket-divider my-2 pt-2 flex justify-between items-center text-xs text-gray-400">
+                        <span id="ticket-date">วันที่ยืนยัน: วันนี้</span>
+                        <span class="font-mono font-semibold text-hotpot-orange">#HOTPOTMANLOVER</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons (Outside capture area so screenshot looks clean) -->
+            <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button 
+                    id="btn-save-image" 
+                    class="w-full py-3.5 px-4 rounded-2xl btn-yes text-white font-display font-semibold text-base flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                >
+                    <span>📸 บันทึกตั๋วนัดหมาย</span>
+                </button>
+                <button 
+                    id="btn-copy-text" 
+                    class="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-orange-50 text-hotpot-red border-2 border-hotpot-red/30 font-display font-semibold text-base flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
+                >
+                    <span>📋 คัดลอกข้อความส่งแชท</span>
+                </button>
+            </div>
+
+            <div class="mt-4 text-center">
+                <button 
+                    id="btn-restart" 
+                    class="text-sm text-gray-500 hover:text-hotpot-red underline underline-offset-4 transition-colors cursor-pointer py-2"
+                >
+                    🔄 เล่นใหม่อีกครั้ง
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 mt-8 text-center text-xs text-gray-400">
+        สร้างด้วยความหิวชาบูหม่าล่า 🍲❤️
+    </footer>
+
+    <!-- Floating Admin Trigger Button (Bottom Right) -->
+    <button 
+        id="btn-open-admin" 
+        class="fixed bottom-4 right-4 z-40 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-gray-400 hover:text-hotpot-red shadow-md border border-orange-200/60 flex items-center justify-center transition-all cursor-pointer backdrop-blur-sm"
+        title="สำหรับเจ้าของระบบ (Admin)"
+    >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+        </svg>
+    </button>
+
+    <!-- ==================== ADMIN LOGIN / ACCESS DENIED MODAL ==================== -->
+    <div id="admin-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="glass-card rounded-3xl w-full max-w-md p-6 sm:p-8 relative animate-float" style="animation: none;">
+            <button id="btn-close-auth-modal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center cursor-pointer">
+                ✕
+            </button>
+
+            <!-- Normal Login View -->
+            <div id="auth-login-view" class="text-center">
+                <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-hotpot-red to-hotpot-orange text-white flex items-center justify-center text-3xl shadow-lg">
+                    🔐
+                </div>
+                <span class="inline-block px-3 py-1 rounded-full bg-orange-100 text-hotpot-orange text-xs font-bold mb-2">
+                    SINGLE-OWNER BACKEND
+                </span>
+                <h3 class="font-display text-2xl font-bold text-gray-900 mb-1">เข้าสู่ระบบหลังบ้าน</h3>
+                <p class="text-gray-500 text-xs sm:text-sm mb-5">
+                    สงวนสิทธิ์เฉพาะเจ้าของระบบเพียงคนเดียวเท่านั้น<br>
+                    <span class="text-hotpot-red font-medium">(บัญชีแรกที่ล็อกอินจะถูกล็อกสิทธิ์เป็นเจ้าของทันที)</span>
+                </p>
+
+                <!-- Google Sign-In Button -->
+                <button 
+                    id="btn-google-login" 
+                    type="button"
+                    class="w-full py-3 px-4 rounded-xl bg-white hover:bg-gray-50 text-gray-800 border-2 border-gray-200 font-semibold text-sm flex items-center justify-center gap-3 shadow-sm transition-all cursor-pointer mb-4"
+                >
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                    </svg>
+                    <span>เข้าสู่ระบบด้วย Google</span>
+                </button>
+
+                <div class="relative flex py-2 items-center mb-4">
+                    <div class="flex-grow border-t border-gray-200"></div>
+                    <span class="flex-shrink mx-3 text-xs text-gray-400">หรือใช้อีเมล / รหัสผ่าน</span>
+                    <div class="flex-grow border-t border-gray-200"></div>
+                </div>
+
+                <!-- Email / Password Form -->
+                <form id="admin-email-form" class="space-y-3 text-left">
+                    <div>
+                        <input 
+                            type="email" 
+                            id="admin-email" 
+                            required
+                            placeholder="อีเมลเจ้าของระบบ..." 
+                            class="w-full px-4 py-3 rounded-xl bg-orange-50/60 border border-orange-200 focus:border-hotpot-red focus:bg-white focus:outline-none text-sm"
+                        >
+                    </div>
+                    <div>
+                        <input 
+                            type="password" 
+                            id="admin-password" 
+                            required
+                            minlength="6"
+                            placeholder="รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)..." 
+                            class="w-full px-4 py-3 rounded-xl bg-orange-50/60 border border-orange-200 focus:border-hotpot-red focus:bg-white focus:outline-none text-sm"
+                        >
+                    </div>
+                    <button 
+                        type="submit" 
+                        id="btn-email-submit"
+                        class="w-full py-3 rounded-xl btn-yes text-white font-display font-semibold text-sm cursor-pointer"
+                    >
+                        เข้าสู่ระบบ / ลงทะเบียนเจ้าของครั้งแรก
+                    </button>
+                </form>
+
+                <!-- Quick Environment Auth Fallback (For Preview Environment) -->
+                <div id="env-quick-auth-box" class="hidden mt-4 pt-3 border-t border-dashed border-orange-200">
+                    <button 
+                        id="btn-env-owner-login"
+                        type="button"
+                        class="w-full py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                        <span>⚡ เข้าสู่ระบบด่วนด้วยบัญชีผู้ดูแลระบบปัจจุบัน</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Access Denied View -->
+            <div id="auth-denied-view" class="hidden text-center py-4">
+                <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-3xl">
+                    🚫
+                </div>
+                <h3 class="font-display text-xl font-bold text-red-600 mb-2">ปฏิเสธการเข้าถึง (Access Denied)</h3>
+                <p class="text-gray-600 text-sm mb-4">
+                    ระบบนี้สงวนสิทธิ์สำหรับเจ้าของเพียงคนเดียวเท่านั้น<br>
+                    บัญชีของคุณ (<span id="denied-email-display" class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded"></span>) ไม่มีสิทธิ์เข้าถึงหลังบ้าน
+                </p>
+                <button 
+                    id="btn-denied-back" 
+                    class="w-full py-3 rounded-xl bg-gray-900 text-white font-semibold text-sm cursor-pointer hover:bg-gray-800"
+                >
+                    กลับสู่หน้าหลัก
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN DASHBOARD OVERLAY ==================== -->
+    <section id="admin-dashboard" class="fixed inset-0 z-50 hidden bg-[#FFF8F0] overflow-y-auto">
+        <!-- Top Admin Navbar -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-orange-200/80 shadow-sm">
+            <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-hotpot-red to-hotpot-orange text-white flex items-center justify-center text-xl shadow">
+                        🍲
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-display font-bold text-lg text-gray-900 leading-none">Hotpot Man Admin</h1>
+                            <span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 text-[10px] font-bold">OWNER ONLY</span>
+                        </div>
+                        <p id="admin-owner-badge" class="text-xs text-gray-500 mt-0.5 truncate max-w-[200px] sm:max-w-xs">
+                            เจ้าของระบบ: กำลังตรวจสอบ...
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button 
+                        id="btn-back-to-public" 
+                        class="px-3.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-hotpot-orange text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                        👁️ ดูหน้าเว็บหลัก
+                    </button>
+                    <button 
+                        id="btn-admin-logout" 
+                        class="px-3.5 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                        🚪 ออกจากระบบ
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+            <!-- Summary Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-red-100 text-hotpot-red flex items-center justify-center text-2xl shrink-0">
+                        🥳
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 font-medium">คนที่กดตกลงทั้งหมด</p>
+                        <p class="font-display text-2xl sm:text-3xl font-extrabold text-gray-900">
+                            <span id="stat-total-yes">0</span> <span class="text-sm font-normal text-gray-500">คน</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-orange-100 text-hotpot-orange flex items-center justify-center text-2xl shrink-0">
+                        ⚡
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs text-gray-500 font-medium">คนที่ตอบรับล่าสุด</p>
+                        <p id="stat-latest-person" class="font-display text-lg sm:text-xl font-bold text-hotpot-red truncate">
+                            ยังไม่มีข้อมูล
+                        </p>
+                        <p id="stat-latest-time" class="text-[11px] text-gray-400 truncate">-</p>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl shrink-0">
+                        🏃‍♂️
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 font-medium">พยายามกด "ไม่ไป" รวม</p>
+                        <p class="font-display text-2xl sm:text-3xl font-extrabold text-gray-900">
+                            <span id="stat-total-dodges">0</span> <span class="text-sm font-normal text-gray-500">ครั้ง</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Toolbar -->
+            <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></span>
+                    <h2 class="font-display font-bold text-base sm:text-lg text-gray-900">
+                        รายชื่อผู้ตอบรับ (เรียลไทม์)
+                    </h2>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button 
+                        id="btn-copy-all-names" 
+                        class="px-3.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-hotpot-red border border-orange-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                        <span>📋 คัดลอกรายชื่อส่งแชท</span>
+                    </button>
+                    <button 
+                        id="btn-export-csv" 
+                        class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                        <span>📥 ส่งออก CSV</span>
+                    </button>
+                    <button 
+                        id="btn-clear-all" 
+                        class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                        <span>🗑️ ล้างข้อมูลทั้งหมด</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Custom Inline Confirmation Bar for Clear All (Replaces confirm()) -->
+            <div id="clear-confirm-bar" class="hidden bg-red-600 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+                <div class="flex items-center gap-2 text-sm font-medium">
+                    <span>⚠️ คุณแน่ใจหรือไม่ว่าต้องการลบรายชื่อผู้ตอบรับทั้งหมด? (กู้คืนไม่ได้)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-confirm-clear-yes" class="px-4 py-1.5 rounded-xl bg-white text-red-600 font-bold text-xs cursor-pointer hover:bg-red-50">
+                        ยืนยันลบทั้งหมด
+                    </button>
+                    <button id="btn-confirm-clear-no" class="px-4 py-1.5 rounded-xl bg-red-800 text-white font-semibold text-xs cursor-pointer hover:bg-red-900">
+                        ยกเลิก
+                    </button>
+                </div>
+            </div>
+
+            <!-- Responses Table -->
+            <div class="glass-card rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-orange-50/90 border-b border-orange-200/80 text-xs font-bold text-gray-600 uppercase">
+                                <th class="py-3.5 px-4 w-14 text-center">#</th>
+                                <th class="py-3.5 px-4">ชื่อผู้ตอบรับ</th>
+                                <th class="py-3.5 px-4">วัน-เวลาที่ตอบ</th>
+                                <th class="py-3.5 px-4 text-center">กดหนี "ไม่ไป"</th>
+                                <th class="py-3.5 px-4 text-center">สถานะ</th>
+                                <th class="py-3.5 px-4 text-right">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="responses-table-body" class="divide-y divide-orange-100 text-sm">
+                            <tr>
+                                <td colspan="6" class="py-10 text-center text-gray-400">
+                                    กำลังโหลดข้อมูลจากฐานข้อมูล... 🍲
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInAnonymously, 
+            signInWithCustomToken, 
+            GoogleAuthProvider, 
+            signInWithPopup, 
+            signInWithEmailAndPassword, 
+            createUserWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            getDoc, 
+            setDoc, 
+            addDoc, 
+            deleteDoc, 
+            onSnapshot, 
+            collection 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==================== FIREBASE INITIALIZATION ====================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' 
+            ? JSON.parse(__firebase_config) 
+            : {
+                // Fallback placeholder config if deployed standalone without injected config
+                apiKey: "YOUR_API_KEY",
+                authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+                projectId: "YOUR_PROJECT_ID",
+                storageBucket: "YOUR_PROJECT_ID.appspot.com",
+                messagingSenderId: "YOUR_SENDER_ID",
+                appId: "YOUR_APP_ID"
+            };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Strict Firestore Paths (Following Rule 1)
+        const responsesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'hotpot_responses');
+        const adminConfigDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'admin');
+
+        // ==================== STATE MANAGEMENT ====================
+        let userName = '';
+        let noClickCount = 0;
+        let yesScale = 1;
+        let currentUser = null;
+        let isVerifiedOwner = false;
+        let unsubscribeResponses = null;
+        let cachedResponses = [];
+
+        // Funny Thai messages when trying to click/hover "ไม่ไป"
+        const noButtonPhrases = [
+            "ไม่ไป 😢",
+            "แน่ใจหรอ? 🥺",
+            "คิดดูอีกทีนะ! 🍲",
+            "หม่าล่าอร่อยมากนะ 🌶️",
+            "เลี้ยงน้ำซุปเลยเอ้า!",
+            "กดปุ่มแดงดีกว่ามั้ง 👉",
+            "ไส้เป็ดกำลังรออยู่นะ!",
+            "ปุ่มนี้เสียแล้ว กดไม่ได้ 😜",
+            "ไม่ให้กดหรอก แบร่! 😝",
+            "ยอมแพ้เถอะ ไปกินกัน! 🔥"
+        ];
+
+        const pleaMessages = [
+            "หม่าล่าเผ็ดชา น้ำซุปกระดูกหมูเข้มข้น ไส้เป็ดกรอบๆ รออยู่นะ! 🤤",
+            "อ้าว ทำไมกดปุ่มนั้นล่ะ กดปุ่ม 'ไปแน่นอน!' สิ 🥺",
+            "ใจร้ายจัง ปุ่ม 'ไป' ใหญ่ขนาดนี้แล้ว กดเถอะนะ! 🍲",
+            "โปรโมชั่นพิเศษ: ไปด้วยกันตอนนี้ ฟรีรอยยิ้มตลอดมื้อ! ✨",
+            "หนีไม่พ้นหรอก ยังไงก็ต้องไปกิน Hotpot Man ด้วยกัน! 🔥"
+        ];
+
+        // ==================== DOM ELEMENTS ====================
+        const stepName = document.getElementById('step-name');
+        const stepQuestion = document.getElementById('step-question');
+        const stepCelebrate = document.getElementById('step-celebrate');
+
+        const nameForm = document.getElementById('name-form');
+        const userNameInput = document.getElementById('user-name-input');
+        const displayNameGreeting = document.getElementById('display-name-greeting');
+        const displayNameMain = document.getElementById('display-name-main');
+        const subPleaText = document.getElementById('sub-plea-text');
+
+        const btnEditName = document.getElementById('btn-edit-name');
+        const btnYes = document.getElementById('btn-yes');
+        const btnNo = document.getElementById('btn-no');
+
+        const celebrateName = document.getElementById('celebrate-name');
+        const ticketGuest = document.getElementById('ticket-guest');
+        const ticketDate = document.getElementById('ticket-date');
+
+        const btnSaveImage = document.getElementById('btn-save-image');
+        const btnCopyText = document.getElementById('btn-copy-text');
+        const btnRestart = document.getElementById('btn-restart');
+
+        // Admin Elements
+        const btnOpenAdmin = document.getElementById('btn-open-admin');
+        const adminAuthModal = document.getElementById('admin-auth-modal');
+        const btnCloseAuthModal = document.getElementById('btn-close-auth-modal');
+        const authLoginView = document.getElementById('auth-login-view');
+        const authDeniedView = document.getElementById('auth-denied-view');
+        const deniedEmailDisplay = document.getElementById('denied-email-display');
+        const btnDeniedBack = document.getElementById('btn-denied-back');
+
+        const btnGoogleLogin = document.getElementById('btn-google-login');
+        const adminEmailForm = document.getElementById('admin-email-form');
+        const adminEmailInput = document.getElementById('admin-email');
+        const adminPasswordInput = document.getElementById('admin-password');
+        const envQuickAuthBox = document.getElementById('env-quick-auth-box');
+        const btnEnvOwnerLogin = document.getElementById('btn-env-owner-login');
+
+        const adminDashboard = document.getElementById('admin-dashboard');
+        const adminOwnerBadge = document.getElementById('admin-owner-badge');
+        const btnBackToPublic = document.getElementById('btn-back-to-public');
+        const btnAdminLogout = document.getElementById('btn-admin-logout');
+
+        const statTotalYes = document.getElementById('stat-total-yes');
+        const statLatestPerson = document.getElementById('stat-latest-person');
+        const statLatestTime = document.getElementById('stat-latest-time');
+        const statTotalDodges = document.getElementById('stat-total-dodges');
+        const responsesTableBody = document.getElementById('responses-table-body');
+
+        const btnCopyAllNames = document.getElementById('btn-copy-all-names');
+        const btnExportCsv = document.getElementById('btn-export-csv');
+        const btnClearAll = document.getElementById('btn-clear-all');
+        const clearConfirmBar = document.getElementById('clear-confirm-bar');
+        const btnConfirmClearYes = document.getElementById('btn-confirm-clear-yes');
+        const btnConfirmClearNo = document.getElementById('btn-confirm-clear-no');
+
+        // ==================== CUSTOM TOAST HELPER ====================
+        let toastTimeout;
+        function showToast(message, icon = '🔥') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.textContent = message;
+            toastIcon.textContent = icon;
+
+            toast.classList.remove('opacity-0', '-translate-y-10');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-10');
+            }, 3200);
+        }
+
+        // ==================== AUTHENTICATION BOOTSTRAP ====================
+        // Ensure public visitors are silently signed in anonymously so Firestore writes succeed
+        async function ensurePublicAuth() {
+            if (auth.currentUser) return auth.currentUser;
+            try {
+                const cred = await signInAnonymously(auth);
+                currentUser = cred.user;
+                return currentUser;
+            } catch (err) {
+                console.error("Anonymous auth error:", err);
+                return null;
+            }
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+        });
+
+        // Show quick-auth option if running inside Canvas with __initial_auth_token
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            envQuickAuthBox.classList.remove('hidden');
+        }
+
+        // ==================== PUBLIC INVITE FLOW ====================
+        nameForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const rawName = userNameInput.value.trim();
+
+            if (!rawName) {
+                userNameInput.classList.add('border-red-500', 'animate-wiggle');
+                showToast('กรุณากรอกชื่อก่อนนะค๊าบบ 🥺', '⚠️');
+                setTimeout(() => {
+                    userNameInput.classList.remove('border-red-500', 'animate-wiggle');
+                }, 500);
+                userNameInput.focus();
+                return;
+            }
+
+            userName = rawName;
+            updateNameDisplays();
+            resetQuestionState();
+
+            stepName.classList.add('hidden');
+            stepQuestion.classList.remove('hidden');
+        });
+
+        function updateNameDisplays() {
+            displayNameGreeting.textContent = `คุณ ${userName}`;
+            displayNameMain.textContent = userName;
+            celebrateName.textContent = userName;
+            ticketGuest.textContent = `คุณ ${userName}`;
+
+            const now = new Date();
+            const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            ticketDate.textContent = `ยืนยันเมื่อ: ${now.toLocaleDateString('th-TH', options)} น.`;
+        }
+
+        function resetQuestionState() {
+            noClickCount = 0;
+            yesScale = 1;
+            btnYes.style.transform = 'scale(1)';
+            btnNo.style.transform = 'translate(0px, 0px)';
+            btnNo.textContent = noButtonPhrases[0];
+            subPleaText.textContent = pleaMessages[0];
+        }
+
+        btnEditName.addEventListener('click', () => {
+            stepQuestion.classList.add('hidden');
+            stepName.classList.remove('hidden');
+            userNameInput.focus();
+        });
+
+        function dodgeNoButton(e) {
+            if (e && e.type === 'touchstart') {
+                e.preventDefault();
+            }
+
+            noClickCount++;
+
+            const phraseIndex = Math.min(noClickCount, noButtonPhrases.length - 1);
+            btnNo.textContent = noButtonPhrases[phraseIndex];
+
+            const pleaIndex = Math.min(Math.floor(noClickCount / 2), pleaMessages.length - 1);
+            subPleaText.textContent = pleaMessages[pleaIndex];
+
+            yesScale = Math.min(1 + noClickCount * 0.14, 1.85);
+            btnYes.style.transform = `scale(${yesScale})`;
+
+            const maxOffsetX = window.innerWidth < 450 ? 85 : 130;
+            const maxOffsetY = window.innerWidth < 450 ? 65 : 90;
+
+            const randomX = (Math.random() * 2 - 1) * maxOffsetX;
+            const randomY = (Math.random() * 2 - 1) * maxOffsetY;
+
+            btnNo.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        }
+
+        btnNo.addEventListener('mouseenter', dodgeNoButton);
+        btnNo.addEventListener('touchstart', dodgeNoButton, { passive: false });
+        btnNo.addEventListener('click', dodgeNoButton);
+
+        // Save Response to Firestore when clicking "ไปแน่นอน! 🍲🔥"
+        btnYes.addEventListener('click', async () => {
+            btnYes.disabled = true;
+            const originalHtml = btnYes.innerHTML;
+            btnYes.innerHTML = '<span>กำลังบันทึก... 🍲</span>';
+
+            try {
+                const user = await ensurePublicAuth();
+                if (user) {
+                    await addDoc(responsesColRef, {
+                        name: userName,
+                        status: 'ไปแน่นอน',
+                        dodgeCount: noClickCount,
+                        createdAt: Date.now(),
+                        respondentUid: user.uid
+                    });
+                }
+            } catch (err) {
+                console.error("Failed to save response:", err);
+                // Still allow user to enjoy celebration ticket even if offline
+            } finally {
+                btnYes.disabled = false;
+                btnYes.innerHTML = originalHtml;
+                stepQuestion.classList.add('hidden');
+                stepCelebrate.classList.remove('hidden');
+                triggerCelebrationConfetti();
+            }
+        });
+
+        function triggerCelebrationConfetti() {
+            if (typeof confetti === 'function') {
+                const duration = 3 * 1000;
+                const end = Date.now() + duration;
+                const colors = ['#D9232E', '#F26419', '#F6AE2D', '#FF8A80'];
+
+                (function frame() {
+                    confetti({
+                        particleCount: 5,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 },
+                        colors: colors
+                    });
+                    confetti({
+                        particleCount: 5,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 },
+                        colors: colors
+                    });
+
+                    if (Date.now() < end) {
+                        requestAnimationFrame(frame);
+                    }
+                }());
+            }
+        }
+
+        btnSaveImage.addEventListener('click', async () => {
+            const ticketElement = document.getElementById('ticket-card');
+            const originalText = btnSaveImage.innerHTML;
+            btnSaveImage.innerHTML = '<span>⏳ กำลังสร้างรูปภาพ...</span>';
+            btnSaveImage.disabled = true;
+
+            try {
+                const canvas = await html2canvas(ticketElement, {
+                    scale: 2,
+                    backgroundColor: '#FFF8F0',
+                    borderRadius: 24,
+                    useCORS: true
+                });
+
+                const link = document.createElement('a');
+                link.download = `HotpotMan-Ticket-${userName}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                showToast('บันทึกรูปตั๋วนัดหมายเรียบร้อยแล้ว! 📸', '✅');
+            } catch (err) {
+                console.error(err);
+                showToast('ไม่สามารถบันทึกรูปได้ ลองแคปหน้าจอแทนนะค๊าบบ', '⚠️');
+            } finally {
+                btnSaveImage.innerHTML = originalText;
+                btnSaveImage.disabled = false;
+            }
+        });
+
+        btnCopyText.addEventListener('click', () => {
+            const shareText = `เย้! คุณ ${userName} ตกลงไปกิน Hotpot Man แล้ว! 🍲🔥 เตรียมท้องไว้เลย เจอกันที่ร้านนะ! 🌶️🥩`;
+            copyToClipboard(shareText, 'คัดลอกข้อความแล้ว! ส่งเข้าแชทได้เลย 📋');
+        });
+
+        btnRestart.addEventListener('click', () => {
+            stepCelebrate.classList.add('hidden');
+            stepName.classList.remove('hidden');
+            userNameInput.value = '';
+            resetQuestionState();
+            setTimeout(() => userNameInput.focus(), 100);
+        });
+
+        // ==================== SINGLE-OWNER ADMIN SYSTEM ====================
+        function openAdminModal() {
+            if (isVerifiedOwner && currentUser && !currentUser.isAnonymous) {
+                openAdminDashboard();
+                return;
+            }
+            authLoginView.classList.remove('hidden');
+            authDeniedView.classList.add('hidden');
+            adminAuthModal.classList.remove('hidden');
+            adminAuthModal.classList.add('flex');
+        }
+
+        function closeAdminModal() {
+            adminAuthModal.classList.add('hidden');
+            adminAuthModal.classList.remove('flex');
+        }
+
+        btnOpenAdmin.addEventListener('click', openAdminModal);
+        btnCloseAuthModal.addEventListener('click', closeAdminModal);
+        btnDeniedBack.addEventListener('click', closeAdminModal);
+
+        // First-Owner Lock Verification Logic
+        async function verifyAndLockSingleOwner(user) {
+            if (!user) return false;
+
+            try {
+                const adminSnap = await getDoc(adminConfigDocRef);
+
+                if (!adminSnap.exists()) {
+                    // No owner registered yet -> Lock this first account as the sole owner!
+                    const ownerEmail = user.email || `Admin-${user.uid.slice(0, 6)}`;
+                    await setDoc(adminConfigDocRef, {
+                        ownerUid: user.uid,
+                        ownerEmail: ownerEmail,
+                        registeredAt: Date.now()
+                    });
+                    isVerifiedOwner = true;
+                    adminOwnerBadge.textContent = `เจ้าของระบบ: ${ownerEmail}`;
+                    showToast('ลงทะเบียนบัญชีของคุณเป็นเจ้าของระบบคนเดียวสำเร็จ! 👑', '✅');
+                    return true;
+                } else {
+                    const adminData = adminSnap.data();
+                    if (adminData.ownerUid === user.uid) {
+                        // Matches the registered sole owner
+                        isVerifiedOwner = true;
+                        adminOwnerBadge.textContent = `เจ้าของระบบ: ${adminData.ownerEmail || user.uid}`;
+                        return true;
+                    } else {
+                        // Unauthorized intruder -> Deny access and force sign out!
+                        isVerifiedOwner = false;
+                        deniedEmailDisplay.textContent = user.email || user.uid;
+                        authLoginView.classList.add('hidden');
+                        authDeniedView.classList.remove('hidden');
+                        await signOut(auth);
+                        await ensurePublicAuth();
+                        return false;
+                    }
+                }
+            } catch (err) {
+                console.error("Owner verification error:", err);
+                showToast('เกิดข้อผิดพลาดในการตรวจสอบสิทธิ์เจ้าของระบบ', '⚠️');
+                return false;
+            }
+        }
+
+        // Google Sign-In Handler
+        btnGoogleLogin.addEventListener('click', async () => {
+            btnGoogleLogin.disabled = true;
+            try {
+                const provider = new GoogleAuthProvider();
+                const result = await signInWithPopup(auth, provider);
+                const allowed = await verifyAndLockSingleOwner(result.user);
+                if (allowed) {
+                    closeAdminModal();
+                    openAdminDashboard();
+                }
+            } catch (err) {
+                console.error("Google login error:", err);
+                if (err.code !== 'auth/popup-closed-by-user') {
+                    showToast('เข้าสู่ระบบด้วย Google ไม่สำเร็จ (ตรวจสอบการตั้งค่า Auth)', '⚠️');
+                }
+            } finally {
+                btnGoogleLogin.disabled = false;
+            }
+        });
+
+        // Email / Password Login (Auto-creates account if first time)
+        adminEmailForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = adminEmailInput.value.trim();
+            const password = adminPasswordInput.value;
+            const submitBtn = document.getElementById('btn-email-submit');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'กำลังตรวจสอบ...';
+
+            try {
+                let userCredential;
+                try {
+                    userCredential = await signInWithEmailAndPassword(auth, email, password);
+                } catch (signInErr) {
+                    // If user doesn't exist yet, create account so first-time owner can register seamlessly
+                    if (signInErr.code === 'auth/user-not-found' || signInErr.code === 'auth/invalid-credential') {
+                        try {
+                            userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                        } catch (createErr) {
+                            throw signInErr;
+                        }
+                    } else {
+                        throw signInErr;
+                    }
+                }
+
+                const allowed = await verifyAndLockSingleOwner(userCredential.user);
+                if (allowed) {
+                    adminEmailForm.reset();
+                    closeAdminModal();
+                    openAdminDashboard();
+                }
+            } catch (err) {
+                console.error("Email auth error:", err);
+                showToast('อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่', '❌');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'เข้าสู่ระบบ / ลงทะเบียนเจ้าของครั้งแรก';
+            }
+        });
+
+        // Environment Quick Owner Auth (When running inside Preview with __initial_auth_token)
+        btnEnvOwnerLogin.addEventListener('click', async () => {
+            if (typeof __initial_auth_token === 'undefined' || !__initial_auth_token) return;
+            btnEnvOwnerLogin.disabled = true;
+            try {
+                const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                const allowed = await verifyAndLockSingleOwner(cred.user);
+                if (allowed) {
+                    closeAdminModal();
+                    openAdminDashboard();
+                }
+            } catch (err) {
+                console.error("Custom token auth error:", err);
+                showToast('ไม่สามารถเข้าสู่ระบบด่วนได้ กรุณาใช้อีเมลหรือ Google', '⚠️');
+            } finally {
+                btnEnvOwnerLogin.disabled = false;
+            }
+        });
+
+        // Open Admin Dashboard & Subscribe to Real-time Firestore Updates
+        function openAdminDashboard() {
+            if (!isVerifiedOwner) return;
+            adminDashboard.classList.remove('hidden');
+            startListeningResponses();
+        }
+
+        function startListeningResponses() {
+            if (unsubscribeResponses) unsubscribeResponses();
+            if (!currentUser || !isVerifiedOwner) return;
+
+            // Simple collection query (Rule 2: No orderBy/where/limit in Firestore query; sort in JS memory)
+            unsubscribeResponses = onSnapshot(
+                responsesColRef,
+                (snapshot) => {
+                    const items = [];
+                    snapshot.forEach((docSnap) => {
+                        items.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+
+                    // Sort newest first in JavaScript memory
+                    items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    cachedResponses = items;
+                    renderAdminDashboard(items);
+                },
+                (error) => {
+                    console.error("Firestore listener error:", error);
+                    showToast('ไม่สามารถโหลดข้อมูลเรียลไทม์ได้', '⚠️');
+                }
+            );
+        }
+
+        function renderAdminDashboard(items) {
+            // Update Stats
+            statTotalYes.textContent = items.length.toLocaleString('th-TH');
+
+            const totalDodges = items.reduce((sum, item) => sum + (Number(item.dodgeCount) || 0), 0);
+            statTotalDodges.textContent = totalDodges.toLocaleString('th-TH');
+
+            if (items.length > 0) {
+                const latest = items[0];
+                statLatestPerson.textContent = `คุณ ${latest.name || 'ไม่ระบุชื่อ'}`;
+                statLatestTime.textContent = formatThaiDateTime(latest.createdAt);
+            } else {
+                statLatestPerson.textContent = 'ยังไม่มีข้อมูล';
+                statLatestTime.textContent = '-';
+            }
+
+            // Render Table
+            if (items.length === 0) {
+                responsesTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-12 text-center text-gray-400">
+                            <div class="text-3xl mb-2">🍲</div>
+                            <p>ยังไม่มีใครกดตกลงเลย ส่งลิงก์ไปชวนเพื่อนสิ!</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            responsesTableBody.innerHTML = items.map((item, idx) => {
+                const rowNumber = items.length - idx;
+                const safeName = escapeHtml(item.name || 'ไม่ระบุชื่อ');
+                const dodgeCount = Number(item.dodgeCount) || 0;
+                const timeStr = formatThaiDateTime(item.createdAt);
+
+                return `
+                    <tr class="hover:bg-orange-50/50 transition-colors">
+                        <td class="py-3.5 px-4 text-center font-mono text-xs text-gray-400">${rowNumber}</td>
+                        <td class="py-3.5 px-4 font-bold text-gray-900">คุณ ${safeName}</td>
+                        <td class="py-3.5 px-4 text-xs text-gray-500">${timeStr}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${dodgeCount > 0 ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-600'}">
+                                ${dodgeCount} ครั้ง
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700">
+                                ✅ ${escapeHtml(item.status || 'ไปแน่นอน')}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right">
+                            <button 
+                                data-delete-id="${item.id}" 
+                                class="btn-delete-row px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition-colors cursor-pointer"
+                                title="ลบรายการนี้"
+                            >
+                                ลบ
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Attach Delete Listeners
+            document.querySelectorAll('.btn-delete-row').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const docId = btn.getAttribute('data-delete-id');
+                    if (!docId || !isVerifiedOwner) return;
+                    try {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'hotpot_responses', docId));
+                        showToast('ลบรายการเรียบร้อยแล้ว', '🗑️');
+                    } catch (err) {
+                        console.error("Delete row error:", err);
+                        showToast('ลบรายการไม่สำเร็จ', '⚠️');
+                    }
+                });
+            });
+        }
+
+        // Clear All Flow
+        btnClearAll.addEventListener('click', () => {
+            if (cachedResponses.length === 0) {
+                showToast('ไม่มีข้อมูลให้ล้างแล้ว', 'ℹ️');
+                return;
+            }
+            clearConfirmBar.classList.remove('hidden');
+        });
+
+        btnConfirmClearNo.addEventListener('click', () => {
+            clearConfirmBar.classList.add('hidden');
+        });
+
+        btnConfirmClearYes.addEventListener('click', async () => {
+            if (!isVerifiedOwner) return;
+            clearConfirmBar.classList.add('hidden');
+            btnConfirmClearYes.disabled = true;
+
+            try {
+                const deletePromises = cachedResponses.map((item) =>
+                    deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'hotpot_responses', item.id))
+                );
+                await Promise.all(deletePromises);
+                showToast('ล้างข้อมูลผู้ตอบรับทั้งหมดเรียบร้อยแล้ว', '🧹');
+            } catch (err) {
+                console.error("Clear all error:", err);
+                showToast('เกิดข้อผิดพลาดในการล้างข้อมูล', '⚠️');
+            } finally {
+                btnConfirmClearYes.disabled = false;
+            }
+        });
+
+        // Export CSV
+        btnExportCsv.addEventListener('click', () => {
+            if (cachedResponses.length === 0) {
+                showToast('ยังไม่มีข้อมูลสำหรับส่งออก CSV', '⚠️');
+                return;
+            }
+
+            // BOM for proper Thai character encoding in Excel
+            let csvContent = "\uFEFFลำดับ,ชื่อผู้ตอบรับ,วัน-เวลาที่ตอบรับ,จำนวนครั้งที่พยายามกดไม่ไป,สถานะ\n";
+            cachedResponses.forEach((item, index) => {
+                const num = cachedResponses.length - index;
+                const name = `"${(item.name || '').replace(/"/g, '""')}"`;
+                const time = `"${formatThaiDateTime(item.createdAt)}"`;
+                const dodges = Number(item.dodgeCount) || 0;
+                const status = `"${item.status || 'ไปแน่นอน'}"`;
+                csvContent += `${num},${name},${time},${dodges},${status}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `HotpotMan-Responses-${new Date().toISOString().slice(0, 10)}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+
+            showToast('ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้ว! 📥', '✅');
+        });
+
+        // Copy All Names for Chat
+        btnCopyAllNames.addEventListener('click', () => {
+            if (cachedResponses.length === 0) {
+                showToast('ยังไม่มีรายชื่อให้คัดลอก', '⚠️');
+                return;
+            }
+
+            const lines = cachedResponses.map((item, idx) => {
+                const dodges = Number(item.dodgeCount) || 0;
+                const dodgeNote = dodges > 0 ? ` (พยายามกดหนี ${dodges} ครั้ง 😂)` : ' (ตกลงทันที 🔥)';
+                return `${idx + 1}. คุณ ${item.name}${dodgeNote}`;
+            });
+
+            const summaryText = `🍲 รายชื่อตี้กิน Hotpot Man (${cachedResponses.length} คน):\n` + lines.join('\n');
+            copyToClipboard(summaryText, 'คัดลอกรายชื่อทั้งหมดสำหรับส่งแชทแล้ว! 📋');
+        });
+
+        // Navigation & Logout
+        btnBackToPublic.addEventListener('click', () => {
+            adminDashboard.classList.add('hidden');
+        });
+
+        btnAdminLogout.addEventListener('click', async () => {
+            if (unsubscribeResponses) {
+                unsubscribeResponses();
+                unsubscribeResponses = null;
+            }
+            isVerifiedOwner = false;
+            adminDashboard.classList.add('hidden');
+            await signOut(auth);
+            await ensurePublicAuth();
+            showToast('ออกจากระบบหลังบ้านเรียบร้อยแล้ว', '👋');
+        });
+
+        // ==================== UTILITIES ====================
+        function formatThaiDateTime(timestamp) {
+            if (!timestamp) return '-';
+            const date = new Date(timestamp);
+            return date.toLocaleDateString('th-TH', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }) + ' น.';
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function copyToClipboard(text, successMessage) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast(successMessage, '🎉');
+            } catch (err) {
+                showToast('คัดลอกไม่สำเร็จ ลองกดใหม่อีกครั้งนะ', '⚠️');
+            }
+
+            document.body.removeChild(textArea);
+        }
+
+        // ==================== INITIAL LOAD ====================
+        window.addEventListener('load', async () => {
+            await ensurePublicAuth();
+            userNameInput.focus();
+
+            // Support direct URL parameter ?admin=1
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('admin') === '1') {
+                openAdminModal();
+            }
+        });
+    </script>
+</body>
+</html>
